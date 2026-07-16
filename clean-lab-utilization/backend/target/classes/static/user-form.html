@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Access Form — Please Fill Before Using</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060811;
+    --surface: #0e1120;
+    --border: #1e2540;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-h: 'Syne', sans-serif;
+    --font-m: 'Space Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-h);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(0,229,255,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(124,58,237,0.07) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Shutdown warning overlay */
+  #shutdown-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(239,68,68,0.97);
+    z-index: 9999;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    animation: flashRed 1s ease-in-out infinite;
+  }
+
+  #shutdown-overlay.show { display: flex; }
+
+  @keyframes flashRed {
+    0%, 100% { background: rgba(239,68,68,0.97); }
+    50%       { background: rgba(180,30,30,0.97); }
+  }
+
+  .shutdown-icon { font-size: 100px; margin-bottom: 24px; animation: shake 0.5s infinite; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%       { transform: translateX(-8px); }
+    75%       { transform: translateX(8px); }
+  }
+
+  .shutdown-title {
+    font-size: 48px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .shutdown-msg { font-size: 18px; opacity: 0.9; }
+  .countdown { font-size: 72px; font-family: var(--font-m); font-weight: 700; margin: 20px 0; }
+
+  /* Main card */
+  .card-wrap {
+    width: 100%;
+    max-width: 520px;
+    padding: 20px;
+    position: relative; z-index: 1;
+    animation: appear 0.6s ease;
+  }
+
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .header-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 16px;
+    box-shadow: 0 0 40px rgba(0,229,255,0.3);
+    animation: glow 3s ease-in-out infinite;
+  }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 40px rgba(0,229,255,0.3); }
+    50%       { box-shadow: 0 0 60px rgba(0,229,255,0.5), 0 0 80px rgba(124,58,237,0.3); }
+  }
+
+  .header h1 {
+    font-size: 24px; font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .header p { font-size: 13px; color: var(--muted); }
+
+  /* Warning banner */
+  .warning-bar {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+    font-size: 13px; font-weight: 600;
+    color: #fca5a5;
+  }
+
+  /* System info bar */
+  .system-bar {
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+    font-size: 12px; font-family: var(--font-m);
+  }
+
+  .sys-info { display: flex; gap: 20px; }
+  .sys-info span { color: var(--muted); }
+  .sys-info strong { color: var(--accent); }
+
+  /* Form card */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-label {
+    display: block;
+    font-size: 11px; font-family: var(--font-m);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--muted); margin-bottom: 8px;
+  }
+
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: #0a0d1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: var(--font-h); font-size: 15px;
+    outline: none; transition: all 0.25s;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+  }
+
+  .form-input::placeholder { color: var(--muted); font-size: 13px; }
+
+  .form-input.error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+  }
+
+  .error-msg {
+    color: var(--danger); font-size: 11px;
+    margin-top: 5px; display: none;
+    font-family: var(--font-m);
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: var(--bg);
+    border: none; border-radius: 12px;
+    font-family: var(--font-h); font-size: 16px; font-weight: 800;
+    cursor: pointer; margin-top: 24px;
+    transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,229,255,0.3); }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Success screen */
+  #success-screen {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: appear 0.5s ease;
+  }
+
+  .success-icon {
+    font-size: 72px; margin-bottom: 20px;
+    animation: bounceIn 0.5s ease;
+  }
+
+  @keyframes bounceIn {
+    from { transform: scale(0); }
+    60%  { transform: scale(1.2); }
+    to   { transform: scale(1); }
+  }
+
+  .success-title { font-size: 24px; font-weight: 800; color: #10b981; margin-bottom: 8px; }
+  .success-msg   { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+  .session-details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: left;
+  }
+
+  .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--muted); }
+  .detail-value { font-weight: 700; font-family: var(--font-m); font-size: 12px; color: var(--accent); }
+
+  /* Timer bar */
+  .timer-bar {
+    margin-top: 20px;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .pulse2 {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #10b981; flex-shrink: 0;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .elapsed {
+    font-family: var(--font-m);
+    font-size: 18px; font-weight: 700;
+    color: var(--accent);
+  }
+
+  .logout-btn {
+    width: 100%; padding: 14px;
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: #fca5a5;
+    border-radius: 12px;
+    font-family: var(--font-h); font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 16px;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover { background: rgba(239,68,68,0.25); }
+
+  /* Spinner */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 3px solid rgba(10,12,18,0.4);
+    border-top-color: var(--bg);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  select.form-select option { background: var(--surface); }
+</style>
+</head>
+<body>
+
+<!-- Shutdown Warning Overlay -->
+<div id="shutdown-overlay">
+  <div class="shutdown-icon">⚠️</div>
+  <div class="shutdown-title">System Shutting Down</div>
+  <div class="shutdown-msg">Form was closed without completing. Shutting down in:</div>
+  <div class="countdown" id="countdown">10</div>
+  <div class="shutdown-msg">Please contact lab administrator.</div>
+</div>
+
+<div class="card-wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-icon">🖥️</div>
+    <h1>Lab Access Required</h1>
+    <p>Please complete this form to access the system</p>
+  </div>
+
+  <!-- WARNING -->
+  <div class="warning-bar">
+    ⚠️ <span>Closing this form without submission will <strong>shut down this computer automatically</strong></span>
+  </div>
+
+  <!-- SYSTEM INFO -->
+  <div class="system-bar">
+    <div class="sys-info">
+      <div><span>SYSTEM: </span><strong id="disp-system">–</strong></div>
+      <div><span>IP: </span><strong id="disp-ip">–</strong></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);" id="disp-time">–</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card" id="form-section">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Full Name <span class="required">*</span></label>
+        <input class="form-input" id="f-name" placeholder="Your full name" oninput="clearError('f-name')">
+        <div class="error-msg" id="err-name">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Roll Number <span class="required">*</span></label>
+        <input class="form-input" id="f-roll" placeholder="e.g., 21CS101" oninput="clearError('f-roll')">
+        <div class="error-msg" id="err-roll">Please enter your roll number</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Department <span class="required">*</span></label>
+      <select class="form-select" id="f-dept" onchange="clearError('f-dept')">
+        <option value="">— Select Department —</option>
+        <option>Computer Science and Engineering</option>
+        <option>Information Technology</option>
+        <option>Electronics and Communication</option>
+        <option>Electrical Engineering</option>
+        <option>Mechanical Engineering</option>
+        <option>Civil Engineering</option>
+        <option>AI and Data Science</option>
+        <option>Other</option>
+      </select>
+      <div class="error-msg" id="err-dept">Please select your department</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Purpose of Use <span class="required">*</span></label>
+      <select class="form-select" id="f-purpose" onchange="clearError('f-purpose')">
+        <option value="">— Select Purpose —</option>
+        <option>Assignment / Project Work</option>
+        <option>Programming Practice</option>
+        <option>Online Examination</option>
+        <option>Research / Study</option>
+        <option>Lab Practical</option>
+        <option>Internet Browsing / Reference</option>
+        <option>Other</option>
+      </select>
+      <div class="error-msg" id="err-purpose">Please select the purpose</div>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      ✅ Start Lab Session
+    </button>
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div id="success-screen">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Session Started!</div>
+    <div class="success-msg">You are now logged into the lab system. Your usage is being tracked.</div>
+
+    <div class="session-details" id="session-details"></div>
+
+    <div class="timer-bar">
+      <div class="pulse2"></div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);font-family:var(--font-m);">SESSION DURATION</div>
+        <div class="elapsed" id="elapsed">00:00:00</div>
+      </div>
+    </div>
+
+    <button class="logout-btn" onclick="endSession()">
+      🔴 End Session & Logout
+    </button>
+  </div>
+
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+
+// Get system info from URL params
+// Example URL: user-form.html?systemId=1&systemNumber=SYS-001&ip=192.168.1.101
+const params     = new URLSearchParams(window.location.search);
+const SYSTEM_ID  = params.get('systemId') || '1';
+const SYS_NUM    = params.get('systemNumber') || 'SYS-001';
+const SYS_IP     = params.get('ip') || window.location.hostname;
+
+document.getElementById('disp-system').textContent = SYS_NUM;
+document.getElementById('disp-ip').textContent     = SYS_IP;
+
+// Live clock
+function updateClock() {
+  document.getElementById('disp-time').textContent = new Date().toLocaleString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── SHUTDOWN LOGIC ──
+let shutdownTimer = null;
+let shutdownCountdown = 10;
+let sessionActive = false;
+let sessionId     = null;
+let startTime     = null;
+let elapsedTimer  = null;
+
+// Detect form close / minimize without submitting
+window.addEventListener('blur', () => {
+  if (!sessionActive) triggerShutdownWarning();
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (!sessionActive) {
+    e.preventDefault();
+    e.returnValue = '⚠️ Closing this window will shut down the system!';
+    triggerShutdownWarning();
+  }
+});
+
+function triggerShutdownWarning() {
+  if (sessionActive || shutdownTimer) return;
+  const overlay = document.getElementById('shutdown-overlay');
+  overlay.classList.add('show');
+  shutdownCountdown = 10;
+  document.getElementById('countdown').textContent = shutdownCountdown;
+
+  shutdownTimer = setInterval(() => {
+    shutdownCountdown--;
+    document.getElementById('countdown').textContent = shutdownCountdown;
+    if (shutdownCountdown <= 0) {
+      clearInterval(shutdownTimer);
+      // In real deployment: call OS-level shutdown via local agent
+      // Here we simulate with a message
+      document.getElementById('countdown').textContent = '💤';
+      // Signal backend to mark as force-closed
+      fetch(`${API}/records/end/${SYSTEM_ID}?forceClose=true`, { method: 'POST' }).catch(() => {});
+    }
+  }, 1000);
+}
+
+// Dismiss warning if user comes back
+window.addEventListener('focus', () => {
+  if (!sessionActive) {
+    clearInterval(shutdownTimer);
+    shutdownTimer = null;
+    document.getElementById('shutdown-overlay').classList.remove('show');
+  }
+});
+
+// ── FORM VALIDATION ──
+function clearError(id) {
+  document.getElementById(id)?.classList.remove('error');
+  const errId = 'err-' + id.split('-')[1];
+  const errEl = document.getElementById(errId);
+  if (errEl) errEl.style.display = 'none';
+}
+
+function showError(inputId, errId) {
+  document.getElementById(inputId)?.classList.add('error');
+  const errEl = document.getElementById(errId);
+  if (errEl) errEl.style.display = 'block';
+}
+
+async function submitForm() {
+  // Validate
+  let valid = true;
+  const name    = document.getElementById('f-name').value.trim();
+  const roll    = document.getElementById('f-roll').value.trim();
+  const dept    = document.getElementById('f-dept').value;
+  const purpose = document.getElementById('f-purpose').value;
+
+  if (!name)    { showError('f-name', 'err-name');       valid = false; }
+  if (!roll)    { showError('f-roll', 'err-roll');       valid = false; }
+  if (!dept)    { showError('f-dept', 'err-dept');       valid = false; }
+  if (!purpose) { showError('f-purpose', 'err-purpose'); valid = false; }
+
+  if (!valid) return;
+
+  // Submit
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Starting session…';
+
+  try {
+    const data = await fetch(`${API}/records/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemId: parseInt(SYSTEM_ID),
+        userName: name,
+        rollNumber: roll,
+        department: dept,
+        purpose: purpose
+      })
+    });
+
+    const record = await data.json();
+    if (!data.ok) throw new Error(record.error || 'Failed to start session');
+
+    sessionActive = true;
+    sessionId     = record.id;
+    startTime     = new Date();
+
+    // Show success
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'block';
+
+    document.getElementById('session-details').innerHTML = `
+      <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${name}</span></div>
+      <div class="detail-row"><span class="detail-label">Roll No</span><span class="detail-value">${roll}</span></div>
+      <div class="detail-row"><span class="detail-label">Department</span><span class="detail-value">${dept}</span></div>
+      <div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value">${purpose}</span></div>
+      <div class="detail-row"><span class="detail-label">System</span><span class="detail-value">${SYS_NUM}</span></div>
+      <div class="detail-row"><span class="detail-label">Login Time</span><span class="detail-value">${new Date().toLocaleString()}</span></div>
+    `;
+
+    // Start elapsed timer
+    elapsedTimer = setInterval(updateElapsed, 1000);
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '✅ Start Lab Session';
+    alert('Error: ' + err.message);
+  }
+}
+
+function updateElapsed() {
+  if (!startTime) return;
+  const diff = Math.floor((Date.now() - startTime.getTime()) / 1000);
+  const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+  const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+  const s = String(diff % 60).padStart(2, '0');
+  document.getElementById('elapsed').textContent = `${h}:${m}:${s}`;
+}
+
+async function endSession() {
+  if (!confirm('Are you sure you want to end your lab session?')) return;
+
+  try {
+    await fetch(`${API}/records/end/${SYSTEM_ID}`, { method: 'POST' });
+    clearInterval(elapsedTimer);
+    sessionActive = false;
+    alert('✅ Session ended. Thank you! The system will now be available for the next user.');
+    // Reload form for next user
+    window.location.reload();
+  } catch(e) {
+    alert('Error ending session: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Utilization System — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0c12;
+    --surface:  #111520;
+    --surface2: #181d2e;
+    --border:   #252d45;
+    --accent:   #00e5ff;
+    --accent2:  #7c3aed;
+    --accent3:  #10b981;
+    --warn:     #f59e0b;
+    --danger:   #ef4444;
+    --text:     #e2e8f0;
+    --muted:    #64748b;
+    --font-h:   'Syne', sans-serif;
+    --font-m:   'Space Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-h);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 12px;
+  }
+
+  .logo h1 {
+    font-size: 15px; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .logo p {
+    font-size: 10px; color: var(--muted);
+    font-family: var(--font-m);
+    margin-top: 2px;
+  }
+
+  .nav { padding: 20px 12px; flex: 1; }
+
+  .nav-section {
+    font-size: 9px; font-family: var(--font-m);
+    color: var(--muted); letter-spacing: 0.15em;
+    text-transform: uppercase; padding: 8px 12px 6px;
+    margin-top: 12px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 10px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 14px; font-weight: 600;
+    color: var(--muted); margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: var(--surface2); color: var(--text);
+    border-color: var(--border);
+  }
+
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(124,58,237,0.1));
+    color: var(--accent);
+    border-color: rgba(0,229,255,0.3);
+  }
+
+  .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-m);
+    font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: white;
+  }
+
+  .sidebar-footer .info { flex: 1; }
+  .sidebar-footer .info strong { font-size: 13px; display: block; }
+  .sidebar-footer .info span { font-size: 11px; color: var(--muted); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .page-title { font-size: 20px; font-weight: 800; }
+  .page-subtitle { font-size: 12px; color: var(--muted); font-family: var(--font-m); margin-top: 1px; }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-family: var(--font-m);
+    color: var(--accent3);
+  }
+
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── PAGES ── */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── STATS GRID ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+
+  .stat-card.c1::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .stat-card.c2::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .stat-card.c3::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .stat-card.c4::before { background: linear-gradient(90deg, var(--warn), transparent); }
+
+  .stat-icon { font-size: 26px; margin-bottom: 10px; }
+  .stat-value { font-size: 32px; font-weight: 800; font-family: var(--font-m); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat-sub { font-size: 11px; font-family: var(--font-m); color: var(--accent3); margin-top: 6px; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title { font-size: 16px; font-weight: 700; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 18px; border-radius: 8px;
+    font-family: var(--font-h); font-size: 13px; font-weight: 700;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    border: 1px solid rgba(239,68,68,0.4);
+    color: var(--danger);
+  }
+
+  .btn-success {
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.4);
+    color: var(--accent3);
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    background: var(--surface2);
+    font-size: 11px; font-family: var(--font-m);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted); padding: 14px 18px;
+    text-align: left; border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  tbody td { padding: 14px 18px; font-size: 13px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-family: var(--font-m); font-weight: 700;
+  }
+
+  .badge.active   { background: rgba(16,185,129,0.12); color: var(--accent3); border: 1px solid rgba(16,185,129,0.3); }
+  .badge.inactive { background: rgba(100,116,139,0.12); color: var(--muted); border: 1px solid var(--border); }
+  .badge.in-use   { background: rgba(0,229,255,0.12); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .badge.warn     { background: rgba(245,158,11,0.12); color: var(--warn); border: 1px solid rgba(245,158,11,0.3); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+    width: 480px; max-width: 95vw;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .modal-sub   { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-full  { grid-column: 1/-1; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-size: 11px; font-family: var(--font-m);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .form-input, .form-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--font-h); font-size: 14px;
+    outline: none; transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: var(--accent); }
+
+  .form-input::placeholder { color: var(--muted); }
+
+  .form-actions {
+    display: flex; justify-content: flex-end; gap: 10px;
+    margin-top: 24px; padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── CALENDAR ── */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-header {
+    text-align: center;
+    font-size: 10px; font-family: var(--font-m);
+    color: var(--muted); padding: 8px 0;
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.15s; position: relative;
+  }
+
+  .cal-day:hover { background: var(--surface2); border-color: var(--border); }
+  .cal-day.has-data { color: var(--accent); }
+
+  .cal-day.has-data::after {
+    content: '';
+    position: absolute; bottom: 5px;
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .cal-day.today {
+    background: rgba(0,229,255,0.1);
+    border-color: rgba(0,229,255,0.4);
+    color: var(--accent);
+  }
+
+  .cal-day.selected {
+    background: var(--accent);
+    color: var(--bg); border-color: var(--accent);
+  }
+
+  .cal-day.empty { cursor: default; }
+
+  .cal-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .cal-nav button {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 8px;
+    width: 32px; height: 32px;
+    cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .cal-nav button:hover { border-color: var(--accent); color: var(--accent); }
+
+  .cal-month { font-size: 15px; font-weight: 700; }
+
+  /* ── LAYOUT CARDS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 16px; display: flex;
+    align-items: center; gap: 8px;
+  }
+
+  /* ── IP CHIP ── */
+  .ip-chip {
+    font-family: var(--font-m);
+    font-size: 12px; background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    padding: 3px 10px; border-radius: 6px;
+    color: var(--accent); display: inline-block;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px;
+    font-size: 13px; font-weight: 600;
+    display: none; z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    animation: slideIn 0.3s ease;
+    max-width: 320px;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+  }
+
+  #toast.success { border-left: 4px solid var(--accent3); }
+  #toast.error   { border-left: 4px solid var(--danger); }
+  #toast.info    { border-left: 4px solid var(--accent); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted); font-size: 14px;
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Loading */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🖥️</div>
+    <h1>Lab Utilization</h1>
+    <p>ADMIN CONTROL PANEL</p>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Dashboard</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="icon">📊</span> Overview
+    </div>
+
+    <div class="nav-section">Management</div>
+    <div class="nav-item" onclick="showPage('add-system')">
+      <span class="icon">➕</span> Add Lab System
+    </div>
+    <div class="nav-item" onclick="showPage('view-systems')">
+      <span class="icon">🖥️</span> Registered Systems
+      <span class="nav-badge" id="badge-systems">0</span>
+    </div>
+
+    <div class="nav-section">Records</div>
+    <div class="nav-item" onclick="showPage('lab-records')">
+      <span class="icon">📋</span> Lab Records
+      <span class="nav-badge" id="badge-active">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('calendar-view')">
+      <span class="icon">📅</span> Calendar View
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">A</div>
+    <div class="info">
+      <strong>Administrator</strong>
+      <span>Lab Manager</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="topbar-title">Overview</div>
+      <div class="page-subtitle" id="topbar-sub">Lab Utilization System — Admin Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge">
+        <div class="pulse"></div>
+        LIVE MONITORING
+      </div>
+      <div id="live-time" style="font-family:var(--font-m);font-size:12px;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD PAGE ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card c1">
+          <div class="stat-icon">🖥️</div>
+          <div class="stat-value" id="stat-total">–</div>
+          <div class="stat-label">Total Systems</div>
+          <div class="stat-sub">↑ Registered in lab</div>
+        </div>
+        <div class="stat-card c2">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-active">–</div>
+          <div class="stat-label">Online Systems</div>
+          <div class="stat-sub">Currently powered on</div>
+        </div>
+        <div class="stat-card c3">
+          <div class="stat-icon">👤</div>
+          <div class="stat-value" id="stat-sessions">–</div>
+          <div class="stat-label">Active Sessions</div>
+          <div class="stat-sub">Users logged in now</div>
+        </div>
+        <div class="stat-card c4">
+          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="stat-records">–</div>
+          <div class="stat-label">Total Records</div>
+          <div class="stat-sub">All-time log entries</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🔴 Active Sessions</div>
+          <div id="active-sessions-list">
+            <div class="empty"><div class="empty-icon">🎉</div>No active sessions right now</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🖥️ System Status Overview</div>
+          <div id="system-status-list">
+            <div class="empty"><div class="empty-icon">📭</div>No systems registered yet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ADD SYSTEM PAGE ═══ -->
+    <div class="page" id="page-add-system">
+      <div style="max-width:600px;">
+        <div class="card">
+          <div class="card-title">🖥️ Register New Lab System</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:24px;">Add a new computer system to the lab. The system will be accessible to users via its IP address.</p>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">System Number *</label>
+              <input class="form-input" id="sys-number" placeholder="e.g., SYS-001">
+            </div>
+            <div class="form-group">
+              <label class="form-label">IP Address *</label>
+              <input class="form-input" id="sys-ip" placeholder="e.g., 192.168.1.101">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Lab Name *</label>
+              <input class="form-input" id="sys-lab" placeholder="e.g., Computer Lab A">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location *</label>
+              <input class="form-input" id="sys-location" placeholder="e.g., Block B, Room 102">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-outline" onclick="resetAddForm()">Reset</button>
+            <button class="btn btn-primary" onclick="addSystem()">
+              ➕ Register System
+            </button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title">📘 Bulk Register (CSV Format)</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Format: <span style="font-family:var(--font-m);color:var(--accent)">SYS-001,192.168.1.101,Lab A,Block B Room 102</span> (one per line)</p>
+          <textarea class="form-input" id="bulk-csv" rows="5" placeholder="SYS-001,192.168.1.101,Computer Lab A,Block B Room 102&#10;SYS-002,192.168.1.102,Computer Lab A,Block B Room 102" style="resize:vertical;"></textarea>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="bulkAdd()">📥 Bulk Import</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VIEW SYSTEMS PAGE ═══ -->
+    <div class="page" id="page-view-systems">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Registered Lab Systems</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Manage all computers in the lab network</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <input class="form-input" id="search-systems" placeholder="🔍  Search by number or IP…" style="width:240px;" oninput="filterSystems()">
+          <button class="btn btn-primary" onclick="showPage('add-system')">➕ Add New</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>System Number</th>
+              <th>IP Address</th>
+              <th>Lab Name</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="systems-tbody">
+            <tr><td colspan="8" class="empty"><div class="empty-icon">📭</div>No systems registered</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ LAB RECORDS PAGE ═══ -->
+    <div class="page" id="page-lab-records">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Lab Records</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">All user session logs with login/logout times</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <select class="form-select" id="filter-status" onchange="loadRecords()" style="width:160px;">
+            <option value="">All Sessions</option>
+            <option value="ACTIVE">Active</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="FORCE_CLOSED">Force Closed</option>
+          </select>
+          <button class="btn btn-outline" onclick="loadRecords()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>System</th>
+              <th>User Name</th>
+              <th>Roll No</th>
+              <th>Department</th>
+              <th>Purpose</th>
+              <th>Login Time</th>
+              <th>Logout Time</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody">
+            <tr><td colspan="10" class="empty"><div class="empty-icon">📋</div>No records found</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ CALENDAR VIEW PAGE ═══ -->
+    <div class="page" id="page-calendar-view">
+      <div class="grid-2" style="gap:24px;align-items:start;">
+        <div class="card">
+          <div class="card-title">📅 Calendar</div>
+          <div class="cal-nav">
+            <button onclick="changeMonth(-1)">‹</button>
+            <div class="cal-month" id="cal-month-label">March 2025</div>
+            <button onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="calendar-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="cal-selected-title">📋 Select a date to view records</div>
+          <div id="cal-records-list">
+            <div class="empty"><div class="empty-icon">📅</div>Click on a date in the calendar to see records for that day.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .content -->
+</main>
+
+<!-- ══════ TOAST ══════ -->
+<div id="toast"></div>
+
+<!-- ══════ MODAL: Confirm Delete ══════ -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal">
+    <div class="modal-title">⚠️ Confirm Delete</div>
+    <div class="modal-sub">Are you sure you want to remove this system? This action cannot be undone.</div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-delete')">Cancel</button>
+      <button class="btn btn-danger" id="btn-confirm-delete">Delete System</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8080/api';
+let allSystems = [];
+let allRecords = [];
+let calDate    = new Date();
+let datesWithData = new Set();
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+
+  const titles = {
+    'dashboard':    ['Overview', 'Lab Utilization System — Admin Dashboard'],
+    'add-system':   ['Add Lab System', 'Register a new computer to the lab network'],
+    'view-systems': ['Registered Systems', 'All computers registered in the lab'],
+    'lab-records':  ['Lab Records', 'Session history with login and logout tracking'],
+    'calendar-view':['Calendar View', 'Browse lab records by date']
+  };
+
+  if (titles[name]) {
+    document.getElementById('topbar-title').textContent = titles[name][0];
+    document.getElementById('topbar-sub').textContent   = titles[name][1];
+  }
+
+  // Load data for respective pages
+  if (name === 'dashboard')     loadDashboard();
+  if (name === 'view-systems')  loadSystems();
+  if (name === 'lab-records')   loadRecords();
+  if (name === 'calendar-view') { loadCalendar(); loadDatesWithData(); }
+}
+
+// ══════════════════════════════════
+// API HELPERS
+// ══════════════════════════════════
+async function apiFetch(url, opts = {}) {
+  try {
+    const res = await fetch(API + url, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  } catch (e) {
+    showToast(e.message, 'error');
+    throw e;
+  }
+}
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+async function loadDashboard() {
+  try {
+    const [sysStats, recStats, activeSessions, systems] = await Promise.all([
+      apiFetch('/systems/stats'),
+      apiFetch('/records/stats'),
+      apiFetch('/records/active'),
+      apiFetch('/systems')
+    ]);
+
+    document.getElementById('stat-total').textContent   = sysStats.totalSystems || 0;
+    document.getElementById('stat-active').textContent  = sysStats.activeSystems || 0;
+    document.getElementById('stat-sessions').textContent= recStats.activeSessions || 0;
+    document.getElementById('stat-records').textContent = recStats.totalRecords || 0;
+
+    document.getElementById('badge-systems').textContent = sysStats.totalSystems || 0;
+    document.getElementById('badge-active').textContent  = recStats.activeSessions || 0;
+
+    // Active sessions
+    const aList = document.getElementById('active-sessions-list');
+    if (activeSessions.length === 0) {
+      aList.innerHTML = '<div class="empty"><div class="empty-icon">🎉</div>No active sessions right now</div>';
+    } else {
+      aList.innerHTML = activeSessions.map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:700;font-size:14px;">${r.userName}</div>
+            <div style="font-size:11px;color:var(--muted);font-family:var(--font-m);">${r.department} · ${r.labSystem?.systemNumber}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge in-use">IN SESSION</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--font-m);">${formatTime(r.loginTime)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // System status
+    const sList = document.getElementById('system-status-list');
+    if (systems.length === 0) {
+      sList.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>No systems registered yet</div>';
+    } else {
+      sList.innerHTML = systems.slice(0, 8).map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <span style="font-weight:700;font-size:13px;">${s.systemNumber}</span>
+            <span class="ip-chip" style="margin-left:8px;">${s.ipAddress}</span>
+          </div>
+          <span class="badge ${s.status.toLowerCase().replace('_','-')}">${s.status}</span>
+        </div>
+      `).join('');
+    }
+  } catch(_) {}
+}
+
+// ══════════════════════════════════
+// ADD SYSTEM
+// ══════════════════════════════════
+async function addSystem() {
+  const num  = document.getElementById('sys-number').value.trim();
+  const ip   = document.getElementById('sys-ip').value.trim();
+  const lab  = document.getElementById('sys-lab').value.trim();
+  const loc  = document.getElementById('sys-location').value.trim();
+
+  if (!num || !ip || !lab || !loc) {
+    showToast('Please fill all fields', 'error'); return;
+  }
+
+  try {
+    await apiFetch('/systems', {
+      method: 'POST',
+      body: JSON.stringify({ systemNumber: num, ipAddress: ip, labName: lab, location: loc, status: 'ACTIVE' })
+    });
+    showToast(`System ${num} registered successfully!`, 'success');
+    resetAddForm();
+    loadDashboard();
+  } catch(_) {}
+}
+
+function resetAddForm() {
+  ['sys-number','sys-ip','sys-lab','sys-location'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+async function bulkAdd() {
+  const csv = document.getElementById('bulk-csv').value.trim();
+  if (!csv) { showToast('Please enter CSV data', 'error'); return; }
+
+  const lines = csv.split('\n').filter(l => l.trim());
+  let success = 0, fail = 0;
+
+  for (const line of lines) {
+    const parts = line.split(',').map(p => p.trim());
+    if (parts.length < 4) { fail++; continue; }
+    try {
+      await apiFetch('/systems', {
+        method: 'POST',
+        body: JSON.stringify({
+          systemNumber: parts[0], ipAddress: parts[1],
+          labName: parts[2], location: parts[3], status: 'ACTIVE'
+        })
+      });
+      success++;
+    } catch(_) { fail++; }
+  }
+
+  showToast(`Imported: ${success} success, ${fail} failed`, success > 0 ? 'success' : 'error');
+  document.getElementById('bulk-csv').value = '';
+  loadDashboard();
+}
+
+// ══════════════════════════════════
+// VIEW SYSTEMS
+// ══════════════════════════════════
+async function loadSystems() {
+  try {
+    allSystems = await apiFetch('/systems');
+    renderSystems(allSystems);
+  } catch(_) {}
+}
+
+function renderSystems(list) {
+  const tbody = document.getElementById('systems-tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty"><div class="empty-icon">📭</div>No systems found</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map((s, i) => `
+    <tr>
+      <td style="color:var(--muted);font-family:var(--font-m);">${i+1}</td>
+      <td style="font-weight:700;">${s.systemNumber}</td>
+      <td><span class="ip-chip">${s.ipAddress}</span></td>
+      <td>${s.labName}</td>
+      <td style="color:var(--muted);font-size:12px;">${s.location}</td>
+      <td><span class="badge ${s.status.toLowerCase().replace('_','-')}">${s.status}</span></td>
+      <td style="font-size:12px;color:var(--muted);font-family:var(--font-m);">${formatDate(s.registeredAt)}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-success" style="padding:6px 10px;font-size:11px;"
+            onclick="updateStatus(${s.id}, '${s.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}')">
+            ${s.status === 'ACTIVE' ? '⏸ Disable' : '▶ Enable'}
+          </button>
+          <button class="btn btn-danger" style="padding:6px 10px;font-size:11px;"
+            onclick="confirmDelete(${s.id})">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterSystems() {
+  const q = document.getElementById('search-systems').value.toLowerCase();
+  renderSystems(allSystems.filter(s =>
+    s.systemNumber.toLowerCase().includes(q) || s.ipAddress.includes(q) || s.labName.toLowerCase().includes(q)
+  ));
+}
+
+async function updateStatus(id, status) {
+  try {
+    await apiFetch(`/systems/${id}/status?status=${status}`, { method: 'PUT' });
+    showToast('Status updated', 'success');
+    loadSystems();
+  } catch(_) {}
+}
+
+let deleteId = null;
+function confirmDelete(id) {
+  deleteId = id;
+  document.getElementById('modal-delete').classList.add('open');
+  document.getElementById('btn-confirm-delete').onclick = async () => {
+    await apiFetch(`/systems/${deleteId}`, { method: 'DELETE' });
+    showToast('System removed', 'success');
+    closeModal('modal-delete');
+    loadSystems(); loadDashboard();
+  };
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ══════════════════════════════════
+// LAB RECORDS
+// ══════════════════════════════════
+async function loadRecords() {
+  try {
+    allRecords = await apiFetch('/records');
+    const filter = document.getElementById('filter-status').value;
+    const list = filter ? allRecords.filter(r => r.sessionStatus === filter) : allRecords;
+    renderRecords(list);
+  } catch(_) {}
+}
+
+function renderRecords(list) {
+  const tbody = document.getElementById('records-tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10"><div class="empty"><div class="empty-icon">📋</div>No records found</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted);font-family:var(--font-m);">${i+1}</td>
+      <td>
+        <div style="font-weight:700;">${r.labSystem?.systemNumber || '–'}</div>
+        <div class="ip-chip" style="margin-top:3px;">${r.labSystem?.ipAddress || '–'}</div>
+      </td>
+      <td style="font-weight:600;">${r.userName}</td>
+      <td style="font-family:var(--font-m);font-size:12px;">${r.rollNumber}</td>
+      <td>${r.department}</td>
+      <td style="color:var(--muted);font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;">${r.purpose}</td>
+      <td style="font-family:var(--font-m);font-size:12px;">${formatDateTime(r.loginTime)}</td>
+      <td style="font-family:var(--font-m);font-size:12px;">${r.logoutTime ? formatDateTime(r.logoutTime) : '<span style="color:var(--accent3)">Active</span>'}</td>
+      <td style="font-family:var(--font-m);font-size:12px;">${r.durationMinutes != null ? r.durationMinutes + ' min' : '–'}</td>
+      <td>
+        <span class="badge ${getBadgeClass(r.sessionStatus)}">${r.sessionStatus}</span>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function getBadgeClass(s) {
+  if (s === 'ACTIVE') return 'in-use';
+  if (s === 'COMPLETED') return 'active';
+  if (s === 'FORCE_CLOSED') return 'warn';
+  return 'inactive';
+}
+
+// ══════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════
+async function loadDatesWithData() {
+  try {
+    const records = await apiFetch('/records');
+    datesWithData = new Set(records.map(r => r.loginTime?.split('T')[0]).filter(Boolean));
+    renderCalendar();
+  } catch(_) {}
+}
+
+function loadCalendar() { renderCalendar(); }
+
+function renderCalendar() {
+  const year  = calDate.getFullYear();
+  const month = calDate.getMonth();
+
+  const months = ['January','February','March','April','May','June',
+                   'July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = `${months[month]} ${year}`;
+
+  const grid = document.getElementById('cal-grid');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month+1, 0).getDate();
+  const today = new Date();
+
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getDate() === d && today.getMonth() === month && today.getFullYear() === year;
+    const hasData = datesWithData.has(dateStr);
+
+    html += `<div class="cal-day ${isToday?'today':''} ${hasData?'has-data':''}"
+       onclick="selectDate('${dateStr}')">${d}</div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+async function selectDate(dateStr) {
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+  event.target.classList.add('selected');
+
+  document.getElementById('cal-selected-title').textContent = `📋 Records for ${dateStr}`;
+
+  try {
+    const dt = new Date(dateStr + 'T00:00:00');
+    const records = await apiFetch(`/records/date?date=${dt.toISOString()}`);
+
+    const listEl = document.getElementById('cal-records-list');
+    if (records.length === 0) {
+      listEl.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>No records for this date</div>';
+      return;
+    }
+
+    listEl.innerHTML = records.map(r => `
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-weight:700;">${r.userName}</span>
+          <span class="badge ${getBadgeClass(r.sessionStatus)}">${r.sessionStatus}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div style="font-size:11px;color:var(--muted);">Roll No: <span style="color:var(--text);font-family:var(--font-m);">${r.rollNumber}</span></div>
+          <div style="font-size:11px;color:var(--muted);">System: <span style="color:var(--accent);font-family:var(--font-m);">${r.labSystem?.systemNumber}</span></div>
+          <div style="font-size:11px;color:var(--muted);">Login: <span style="color:var(--text);font-family:var(--font-m);">${formatTime(r.loginTime)}</span></div>
+          <div style="font-size:11px;color:var(--muted);">Logout: <span style="color:var(--text);font-family:var(--font-m);">${r.logoutTime ? formatTime(r.logoutTime) : 'Active'}</span></div>
+          <div style="font-size:11px;color:var(--muted);grid-column:1/-1;">Duration: <span style="color:var(--accent3);font-family:var(--font-m);">${r.durationMinutes != null ? r.durationMinutes + ' minutes' : 'Ongoing'}</span></div>
+        </div>
+      </div>
+    `).join('');
+  } catch(_) {}
+}
+
+function changeMonth(dir) {
+  calDate.setMonth(calDate.getMonth() + dir);
+  renderCalendar();
+}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function formatDate(dt) {
+  if (!dt) return '–';
+  return new Date(dt).toLocaleDateString();
+}
+
+function formatDateTime(dt) {
+  if (!dt) return '–';
+  return new Date(dt).toLocaleString();
+}
+
+function formatTime(dt) {
+  if (!dt) return '–';
+  return new Date(dt).toLocaleTimeString();
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = type;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// Live clock
+function updateClock() {
+  document.getElementById('live-time').textContent = new Date().toLocaleTimeString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// Auto-refresh dashboard every 30s
+setInterval(() => {
+  const activePage = document.querySelector('.page.active')?.id;
+  if (activePage === 'page-dashboard') loadDashboard();
+}, 30000);
+
+// Initial load
+loadDashboard();
+</script>
+</body>
+</html>
